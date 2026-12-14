@@ -2,6 +2,11 @@ import { App, Modal, Setting, TFile, Notice } from 'obsidian';
 import { BookMetadata, NamingTemplate, PluginSettings } from './types';
 import { applyTemplate } from './template';
 
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+
 export class BibRenamerModal extends Modal {
   private file: TFile;
   private metadata: BookMetadata;
@@ -42,50 +47,31 @@ export class BibRenamerModal extends Modal {
     contentEl.addClass('bib-renamer-modal');
 
     // Title
-    contentEl.createEl('h2', { text: 'Enrichissement & Renommage Bibliographique' });
+    contentEl.createEl('h2', { text: 'Enrichissement & renommage bibliographique' });
 
     // Source Info Container
     const infoContainer = contentEl.createDiv({ cls: 'bib-info-container' });
-    infoContainer.style.display = 'flex';
-    infoContainer.style.gap = '8px';
-    infoContainer.style.alignItems = 'center';
-    infoContainer.style.marginBottom = '12px';
 
-    const sourceBadge = infoContainer.createSpan({
+    infoContainer.createSpan({
       cls: `bib-source-badge ${this.editableMetadata.source}`,
       text: `Source: ${this.editableMetadata.source.toUpperCase()}`,
     });
-    sourceBadge.style.padding = '2px 8px';
-    sourceBadge.style.borderRadius = '4px';
-    sourceBadge.style.fontSize = '0.8em';
-    sourceBadge.style.background = 'var(--background-secondary-alt)';
 
-    const confidenceBadge = infoContainer.createSpan({
+    infoContainer.createSpan({
+      cls: 'bib-confidence-badge',
       text: `Confiance: ${this.editableMetadata.confidence.toUpperCase()}`,
     });
-    confidenceBadge.style.fontSize = '0.8em';
-    confidenceBadge.style.color = 'var(--text-muted)';
 
     // Source vs Proposed Name Preview Box
     const previewBox = contentEl.createDiv({ cls: 'bib-preview-box' });
-    previewBox.style.background = 'var(--background-secondary)';
-    previewBox.style.padding = '12px';
-    previewBox.style.borderRadius = '8px';
-    previewBox.style.marginBottom = '16px';
-    previewBox.style.border = '1px solid var(--background-modifier-border)';
 
-    const originalRow = previewBox.createDiv();
-    originalRow.style.fontSize = '0.85em';
-    originalRow.style.color = 'var(--text-muted)';
+    const originalRow = previewBox.createDiv({ cls: 'bib-preview-original' });
     originalRow.createSpan({ text: 'Fichier source: ' });
     originalRow.createEl('code', { text: this.file.name });
 
-    const proposedRow = previewBox.createDiv();
-    proposedRow.style.marginTop = '6px';
-    proposedRow.style.fontWeight = 'bold';
+    const proposedRow = previewBox.createDiv({ cls: 'bib-preview-proposed' });
     proposedRow.createSpan({ text: '✦ Nouveau nom: ' });
     this.previewEl = proposedRow.createEl('code', { text: this.getProposedName() });
-    this.previewEl.style.color = 'var(--text-accent)';
 
     // Alternative API results selector
     if (this.alternatives.length > 0) {
@@ -113,6 +99,7 @@ export class BibRenamerModal extends Modal {
     // Editable fields
     new Setting(contentEl)
       .setName('Titre')
+      .setClass('bib-field-full')
       .addText((text) => {
         text
           .setPlaceholder('Titre du document')
@@ -121,12 +108,12 @@ export class BibRenamerModal extends Modal {
             this.editableMetadata.title = val.trim() || null;
             this.updatePreview();
           });
-        text.inputEl.style.width = '100%';
       });
 
     new Setting(contentEl)
       .setName('Auteur(s)')
       .setDesc('Séparer les auteurs par un point-virgule (;)')
+      .setClass('bib-field-full')
       .addText((text) => {
         text
           .setPlaceholder('Nom Prénom; Auteur 2')
@@ -139,11 +126,10 @@ export class BibRenamerModal extends Modal {
               .filter(Boolean);
             this.updatePreview();
           });
-        text.inputEl.style.width = '100%';
       });
 
     new Setting(contentEl)
-      .setName('Date / Année')
+      .setName('Date / année')
       .addText((text) => {
         text
           .setPlaceholder('2024')
@@ -192,10 +178,6 @@ export class BibRenamerModal extends Modal {
 
     // Action buttons container
     const buttonContainer = contentEl.createDiv({ cls: 'bib-modal-buttons' });
-    buttonContainer.style.display = 'flex';
-    buttonContainer.style.justifyContent = 'flex-end';
-    buttonContainer.style.gap = '10px';
-    buttonContainer.style.marginTop = '20px';
 
     const cancelBtn = buttonContainer.createEl('button', { text: 'Annuler' });
     cancelBtn.onclick = () => this.close();
@@ -250,9 +232,9 @@ export class BibRenamerModal extends Modal {
 
       this.close();
       this.onComplete(this.file, noteFile);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[booknamer] Error renaming file:', err);
-      new Notice(`Erreur lors du renommage : ${err.message || err}`);
+      new Notice(`Erreur lors du renommage : ${errorMessage(err)}`);
     }
   }
 
@@ -307,9 +289,9 @@ export class BibRenamerModal extends Modal {
       const created = await this.app.vault.create(notePath, yaml);
       new Notice(`Note de lecture créée : ${noteName}`);
       return created;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[booknamer] Error creating reading note:', err);
-      new Notice(`Erreur création de note : ${err.message || err}`);
+      new Notice(`Erreur création de note : ${errorMessage(err)}`);
       return undefined;
     }
   }

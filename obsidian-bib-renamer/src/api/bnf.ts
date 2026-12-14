@@ -75,8 +75,8 @@ export async function fetchBnfByIsbn(isbn: string): Promise<BookMetadata> {
           confidence: 'high',
         };
       }
-    } catch (e) {
-      console.log('[booknamer] BNF lookup error for query:', q, e);
+    } catch {
+      // Try next BNF query
     }
   }
 
@@ -113,8 +113,7 @@ export async function searchBnf(query: string): Promise<BookMetadata[]> {
     }
 
     return results;
-  } catch (e) {
-    console.log('[booknamer] BNF text search failed:', e);
+  } catch {
     return [];
   }
 }

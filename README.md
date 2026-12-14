@@ -23,7 +23,7 @@
 
 <p>
 <a href="https://atelier.atechnologie.fr/"><img src="https://img.shields.io/badge/🌐_l'Atelier-atelier.atechnologie.fr-2d5016?style=for-the-badge" alt="Site l'Atelier" /></a>
-<a href="https://github.com/Morglaf/BookNamer"><img src="https://img.shields.io/badge/📦_Dépôt-GitHub-181717?style=for-the-badge&logo=github" alt="Dépôt GitHub" /></a>
+<a href="https://github.com/Atelier-Recherche/BookNamer"><img src="https://img.shields.io/badge/📦_Dépôt-GitHub-181717?style=for-the-badge&logo=github" alt="Dépôt GitHub" /></a>
 <a href="https://obsidian.md/plugins?search=BookNamer#"><img src="https://img.shields.io/badge/⬇️_Plugin_Obsidian-BookNamer-7c3aed?style=for-the-badge&logo=obsidian&logoColor=white" alt="Plugin Obsidian BookNamer" /></a>
 </p>
 
@@ -62,7 +62,7 @@ Deux outils complémentaires pour le renommage, l’enrichissement et la normali
 
 1. Installer **BRAT** : [Obsidian — BRAT](https://obsidian.md/plugins?search=BRAT#)
 2. Ajouter ce dépôt avec *« Add Beta plugin »* :  
-   `https://github.com/Morglaf/BookNamer`
+   `https://github.com/Atelier-Recherche/BookNamer`
 
 ### Usage réseau (disclosure)
 
@@ -190,5 +190,5 @@ L’installeur est généré dans `bib-renamer-desktop/src-tauri/target/release/
 ## 🌐 Liens
 
 - 🌐 [l’Atelier](https://atelier.atechnologie.fr/)
-- 📦 [Dépôt GitHub](https://github.com/Morglaf/BookNamer)
+- 📦 [Dépôt GitHub](https://github.com/Atelier-Recherche/BookNamer)
 - 🔌 Plugin id : `booknamer`

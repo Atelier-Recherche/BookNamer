@@ -35,9 +35,12 @@ obsidian-bib-renamer/node_modules/
 **/tests/api_probe.rs
 
 # Local release tooling (not versioned)
-_release-local.ps1
 _release-dist/
 
 # Logs
 *.log
 npm-debug.log*
+build.ps1
+deploy.ps1
+release.ps1
+old/

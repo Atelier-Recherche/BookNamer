@@ -123,8 +123,8 @@ export async function searchByQuery(
       try {
         const amz = await fetchAmazonByIsbn(id);
         all.push(amz);
-      } catch (e) {
-        console.log('[booknamer] Amazon follow-up failed:', id, e);
+      } catch {
+        // Skip failed Amazon follow-up
       }
     }
   }
@@ -149,8 +149,8 @@ export async function enrichMetadata(
     try {
       const cr = await fetchCrossrefByDoi(metadata.doi);
       return [cr];
-    } catch (e) {
-      console.log('[booknamer] Crossref DOI lookup failed:', e);
+    } catch {
+      // Fall through to text search
     }
   }
 

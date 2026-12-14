@@ -1,4 +1,4 @@
-import { Plugin, TFile, TAbstractFile, Menu, Notice, Editor } from 'obsidian';
+import { Plugin, TFile, TAbstractFile, Menu, Notice } from 'obsidian';
 import { DEFAULT_SETTINGS, PluginSettings, BookMetadata } from './types';
 import { BibRenamerSettingTab } from './settings';
 import { parseFilename } from './heuristics';
@@ -37,7 +37,7 @@ export default class BibRenamerPlugin extends Plugin {
         if (file instanceof TFile && this.isSupportedExtension(file.extension)) {
           menu.addItem((item) => {
             item
-              .setTitle('Enrichir et renommer le document 📚')
+              .setTitle('Enrichir et renommer le document')
               .setIcon('book-open')
               .onClick(() => {
                 this.processFile(file);
@@ -135,10 +135,11 @@ export default class BibRenamerPlugin extends Plugin {
           }
         }
       ).open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       notice.hide();
       console.error('[booknamer] Error processing file:', err);
-      new Notice(`Erreur de traitement : ${err.message || err}`);
+      const message = err instanceof Error ? err.message : String(err);
+      new Notice(`Erreur de traitement : ${message}`);
     }
   }
 

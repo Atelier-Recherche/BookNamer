@@ -18,10 +18,31 @@ export function toIsbn10(isbn13: string): string | null {
   return null;
 }
 
-function decodeHtml(html: string): string {
-  const txt = document.createElement('textarea');
-  txt.innerHTML = html;
-  return txt.value;
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+/** Decode HTML entities without touching the DOM (Obsidian store safe). */
+function decodeHtml(text: string): string {
+  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === '#') {
+      const code =
+        entity[1].toLowerCase() === 'x'
+          ? parseInt(entity.slice(2), 16)
+          : parseInt(entity.slice(1), 10);
+      if (!Number.isNaN(code)) {
+        return String.fromCodePoint(code);
+      }
+      return match;
+    }
+    const named = NAMED_ENTITIES[entity.toLowerCase()];
+    return named !== undefined ? named : match;
+  });
 }
 
 export async function fetchAmazonByIsbn(isbn: string): Promise<BookMetadata> {
@@ -84,8 +105,8 @@ export async function fetchAmazonByIsbn(isbn: string): Promise<BookMetadata> {
           confidence: 'high',
         };
       }
-    } catch (e) {
-      console.log('[booknamer] Amazon lookup error for url:', url, e);
+    } catch {
+      // Try next Amazon mirror
     }
   }
 

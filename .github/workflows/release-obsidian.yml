@@ -1,0 +1,60 @@
+# Builds and publishes ONLY the Obsidian plugin assets (no desktop .exe).
+# Create an annotated tag matching manifest version, e.g. git tag -a 1.0.1 -m "1.0.1"
+name: Release Obsidian plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        working-directory: obsidian-bib-renamer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+
+      - name: Build plugin
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage release assets
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p release-assets
+          cp obsidian-bib-renamer/main.js release-assets/
+          cp obsidian-bib-renamer/manifest.json release-assets/
+          cp obsidian-bib-renamer/styles.css release-assets/
+
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            release-assets/main.js
+            release-assets/manifest.json
+            release-assets/styles.css
+
+      - name: Create release
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          gh release create "$tag" \
+            --title="$tag" \
+            --draft \
+            release-assets/main.js \
+            release-assets/manifest.json \
+            release-assets/styles.css

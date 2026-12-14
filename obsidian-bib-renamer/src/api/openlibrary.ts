@@ -31,8 +31,8 @@ export async function fetchOpenLibraryByIsbn(isbn: string): Promise<BookMetadata
         };
       }
     }
-  } catch (e) {
-    console.log('[booknamer] OpenLibrary search.json failed, trying api/books...', e);
+  } catch {
+    // Fall through to api/books
   }
 
   // 2. Fallback sur api/books?bibkeys=ISBN:...
@@ -98,7 +98,14 @@ async function searchOpenLibraryOnce(query: string): Promise<BookMetadata[]> {
     return [];
   }
 
-  return data.docs.slice(0, 5).map((doc: any) => {
+  interface OpenLibraryDoc {
+    title?: string;
+    author_name?: string[];
+    first_publish_year?: number;
+    isbn?: string[];
+  }
+
+  return (data.docs as OpenLibraryDoc[]).slice(0, 5).map((doc) => {
     const docTitle = doc.title ?? null;
     const authors = Array.isArray(doc.author_name) ? doc.author_name : [];
     const date = doc.first_publish_year ? String(doc.first_publish_year) : null;
@@ -150,8 +157,8 @@ export async function searchOpenLibrary(title: string, author: string): Promise<
     try {
       const results = await searchOpenLibraryOnce(candidate);
       if (results.length > 0) return results;
-    } catch (e) {
-      console.log('[booknamer] OpenLibrary search failed for:', candidate, e);
+    } catch {
+      // Try next candidate
     }
   }
 

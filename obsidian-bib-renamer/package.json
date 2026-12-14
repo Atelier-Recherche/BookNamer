@@ -1,13 +1,21 @@
 {
   "name": "booknamer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smart book and article renaming, metadata enrichment, and reading note generation for Obsidian (Desktop, Android & iOS).",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit && node esbuild.config.mjs production"
   },
-  "keywords": ["obsidian", "plugin", "rename", "epub", "pdf", "bibliography", "metadata"],
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "rename",
+    "epub",
+    "pdf",
+    "bibliography",
+    "metadata"
+  ],
   "author": "BookNamer",
   "license": "MIT",
   "devDependencies": {
@@ -18,6 +26,6 @@
     "typescript": "^5.7.0"
   },
   "dependencies": {
-    "jszip": "^3.10.1"
+    "fflate": "^0.8.4"
   }
 }

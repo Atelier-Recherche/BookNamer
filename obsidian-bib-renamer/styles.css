@@ -1,0 +1,58 @@
+/* BookNamer — Obsidian plugin styles (no inline JS styles) */
+
+.bib-renamer-modal .bib-info-container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.bib-renamer-modal .bib-source-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  background: var(--background-secondary-alt);
+}
+
+.bib-renamer-modal .bib-confidence-badge {
+  font-size: 0.8em;
+  color: var(--text-muted);
+}
+
+.bib-renamer-modal .bib-preview-box {
+  background: var(--background-secondary);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border: 1px solid var(--background-modifier-border);
+}
+
+.bib-renamer-modal .bib-preview-original {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+.bib-renamer-modal .bib-preview-proposed {
+  margin-top: 6px;
+  font-weight: bold;
+}
+
+.bib-renamer-modal .bib-preview-proposed code {
+  color: var(--text-accent);
+}
+
+.bib-renamer-modal .bib-field-full .setting-item-control input {
+  width: 100%;
+}
+
+.bib-renamer-modal .bib-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.bib-renamer-pattern-input {
+  width: 100%;
+  font-family: var(--font-monospace);
+}

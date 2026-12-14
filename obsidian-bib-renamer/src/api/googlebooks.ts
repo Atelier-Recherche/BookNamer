@@ -25,7 +25,8 @@ export async function fetchGoogleBooksByIsbn(isbn: string, apiKey?: string): Pro
 
   let foundIsbn = isbn;
   if (Array.isArray(vi.industryIdentifiers)) {
-    const idObj = vi.industryIdentifiers.find((i: any) => i.type === 'ISBN_13' || i.type === 'ISBN_10');
+    const identifiers = vi.industryIdentifiers as Array<{ type?: string; identifier?: string }>;
+    const idObj = identifiers.find((i) => i.type === 'ISBN_13' || i.type === 'ISBN_10');
     if (idObj && idObj.identifier) {
       foundIsbn = idObj.identifier;
     }

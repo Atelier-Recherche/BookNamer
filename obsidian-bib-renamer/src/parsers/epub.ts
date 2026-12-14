@@ -1,15 +1,15 @@
-import JSZip from 'jszip';
+import { unzipSync, strFromU8 } from 'fflate';
 import { BookMetadata, Confidence } from '../types';
 import { extractIsbn, extractYear } from '../heuristics';
 
 export async function extractEpubMetadata(arrayBuffer: ArrayBuffer): Promise<BookMetadata> {
-  const zip = await JSZip.loadAsync(arrayBuffer);
+  const entries = unzipSync(new Uint8Array(arrayBuffer));
 
   // 1. Locate rootfile from META-INF/container.xml
   let opfPath = 'content.opf';
-  const containerFile = zip.file('META-INF/container.xml');
-  if (containerFile) {
-    const containerXml = await containerFile.async('text');
+  const containerBytes = entries['META-INF/container.xml'];
+  if (containerBytes) {
+    const containerXml = strFromU8(containerBytes);
     const match = containerXml.match(/full-path=["']([^"']+)["']/i);
     if (match && match[1]) {
       opfPath = match[1];
@@ -17,21 +17,20 @@ export async function extractEpubMetadata(arrayBuffer: ArrayBuffer): Promise<Boo
   }
 
   // 2. Read OPF file
-  let opfFile = zip.file(opfPath);
-  if (!opfFile) {
+  let opfBytes = entries[opfPath];
+  if (!opfBytes) {
     // Fallback: search for any .opf file in the zip
-    const files = Object.keys(zip.files);
-    const found = files.find((f) => f.toLowerCase().endsWith('.opf'));
+    const found = Object.keys(entries).find((f) => f.toLowerCase().endsWith('.opf'));
     if (found) {
-      opfFile = zip.file(found);
+      opfBytes = entries[found];
     }
   }
 
-  if (!opfFile) {
+  if (!opfBytes) {
     throw new Error('Fichier content.opf introuvable dans le paquet EPUB');
   }
 
-  const opfXml = await opfFile.async('text');
+  const opfXml = strFromU8(opfBytes);
 
   // Parse XML using DOMParser (available in Obsidian Web environment)
   const parser = new DOMParser();

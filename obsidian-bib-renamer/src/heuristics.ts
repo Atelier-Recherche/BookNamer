@@ -8,7 +8,7 @@ export interface ParsedFilename {
 
 const RE_MD5 = /\b[a-f0-9]{32}\b/gi;
 const RE_NOISE = /\b(anna'?s?\s*archive|libgen|z-?lib(?:rary)?|zlibrary|download|bookfi|b-ok|genesis)\b/gi;
-const RE_ISBN13 = /\b(?:isbn(?:-13)?[:\s]*)?(97[89][\d\-]{10,14})\b/i;
+const RE_ISBN13 = /\b(?:isbn(?:-13)?[:\s]*)?(97[89][\d-]{10,14})\b/i;
 const RE_ISBN10 = /\b(?:isbn(?:-10)?[:\s]*)?([\dX]{9}[\dX])\b/i;
 const RE_DOI = /\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/;
 const RE_YEAR = /\b(19[5-9]\d|20[0-2]\d)\b/;
