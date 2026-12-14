@@ -1,6 +1,6 @@
 {
   "name": "booknamer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Smart book and article renaming, metadata enrichment, and reading note generation for Obsidian (Desktop, Android & iOS).",
   "main": "main.js",
   "scripts": {
