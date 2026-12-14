@@ -1,14 +1,22 @@
-# Builds and publishes ONLY the Obsidian plugin assets (no desktop .exe).
-# Create an annotated tag matching manifest version, e.g. git tag -a 1.0.1 -m "1.0.1"
+# Attestations + assets plugin Obsidian (pas d'installeur desktop .exe).
+# release.ps1 cree souvent la release en local ; ce workflow complete
+# (upload si besoin) et signe les artefacts quand un tag est pousse.
 name: Release Obsidian plugin
 
 on:
   push:
     tags:
-      - "*"
+      # Tags plugin Obsidian = semver pur (1.0.2). Ignore desktop-*.
+      - "[0-9]*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag / version a attester (ex: 1.0.2)"
+        required: true
 
 jobs:
   build:
+    if: ${{ github.event_name == 'workflow_dispatch' || !startsWith(github.ref_name, 'desktop-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -19,6 +27,8 @@ jobs:
         working-directory: obsidian-bib-renamer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -38,6 +48,16 @@ jobs:
           cp obsidian-bib-renamer/manifest.json release-assets/
           cp obsidian-bib-renamer/styles.css release-assets/
 
+      - name: Resolve tag name
+        id: tag
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Generate artifact attestation
         uses: actions/attest@v4
         with:
@@ -46,15 +66,27 @@ jobs:
             release-assets/manifest.json
             release-assets/styles.css
 
-      - name: Create release
+      - name: Ensure GitHub release with plugin assets
         working-directory: ${{ github.workspace }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.name }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
-          gh release create "$tag" \
-            --title="$tag" \
-            --draft \
-            release-assets/main.js \
-            release-assets/manifest.json \
-            release-assets/styles.css
+          set -e
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG existe deja — upload/clobber des assets plugin"
+            gh release upload "$TAG" \
+              release-assets/main.js \
+              release-assets/manifest.json \
+              release-assets/styles.css \
+              --clobber
+          else
+            echo "Creation draft release $TAG"
+            gh release create "$TAG" \
+              --title="$TAG" \
+              --draft \
+              --generate-notes \
+              release-assets/main.js \
+              release-assets/manifest.json \
+              release-assets/styles.css
+          fi
